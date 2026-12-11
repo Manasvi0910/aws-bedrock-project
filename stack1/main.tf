@@ -54,6 +54,10 @@ module "s3_bucket" {
   acl    = "private"
   force_destroy = true
 
+  # The Udacity Cloud Lab role is explicitly denied s3:PutBucketPublicAccessBlock,
+  # so skip the module's public access block resource (bucket is already private).
+  attach_public_policy = false
+
   control_object_ownership = true
   object_ownership         = "BucketOwnerPreferred"
 

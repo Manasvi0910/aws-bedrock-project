@@ -47,11 +47,12 @@ def valid_prompt(prompt, model_id):
             contentType='application/json',
             accept='application/json',
             body=json.dumps({
-                "anthropic_version": "bedrock-2023-05-31", 
+                "anthropic_version": "bedrock-2023-05-31",
                 "messages": messages,
                 "max_tokens": 10,
+                # Current Bedrock Claude models reject temperature and top_p together;
+                # temperature 0 keeps the classification deterministic.
                 "temperature": 0,
-                "top_p": 0.1,
             })
         )
         category = json.loads(response['body'].read())['content'][0]["text"]
@@ -103,11 +104,12 @@ def generate_response(prompt, model_id, temperature, top_p):
             contentType='application/json',
             accept='application/json',
             body=json.dumps({
-                "anthropic_version": "bedrock-2023-05-31", 
+                "anthropic_version": "bedrock-2023-05-31",
                 "messages": messages,
                 "max_tokens": 500,
+                # Current Bedrock Claude models accept only one sampling parameter,
+                # so we send temperature and omit top_p from the request body.
                 "temperature": temperature,
-                "top_p": top_p,
             })
         )
         return json.loads(response['body'].read())['content'][0]["text"]

@@ -10,7 +10,7 @@ st.title("Bedrock Chat Application")
 
 # Sidebar for configurations
 st.sidebar.header("Configuration")
-model_id = st.sidebar.selectbox("Select LLM Model", ["anthropic.claude-3-haiku-20240307-v1:0", "anthropic.claude-3-5-sonnet-20240620-v1:0"])
+model_id = st.sidebar.selectbox("Select LLM Model", ["us.anthropic.claude-haiku-4-5-20251001-v1:0", "us.anthropic.claude-sonnet-4-5-20250929-v1:0"])
 kb_id = st.sidebar.text_input("Knowledge Base ID", "your-knowledge-base-id")
 temperature = st.sidebar.select_slider("Temperature", [i/10 for i in range(0,11)],1)
 top_p = st.sidebar.select_slider("Top_P", [i/1000 for i in range(0,1001)], 1)
@@ -40,6 +40,15 @@ if prompt := st.chat_input("What would you like to know?"):
         # Generate response using LLM
         full_prompt = f"Context: {context}\n\nUser: {prompt}\n\n"
         response = generate_response(full_prompt, model_id, temperature, top_p)
+
+        # Cite the source documents the answer was grounded in
+        sources = sorted({
+            result['location']['s3Location']['uri']
+            for result in kb_results
+            if result.get('location', {}).get('s3Location')
+        })
+        if sources:
+            response += "\n\n**Sources:**\n" + "\n".join(f"- {s}" for s in sources)
     else:
         response = "I'm unable to answer this, please try again"
     

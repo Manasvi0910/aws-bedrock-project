@@ -36,3 +36,9 @@ CREATE TABLE IF NOT EXISTS bedrock_integration.bedrock_kb (
 CREATE INDEX IF NOT EXISTS bedrock_kb_embedding_idx
     ON bedrock_integration.bedrock_kb
     USING hnsw (embedding vector_cosine_ops);
+
+-- 8. GIN full-text index on the text chunks. Bedrock requires this index on
+--    the text column for hybrid search; without it CreateKnowledgeBase fails.
+CREATE INDEX IF NOT EXISTS bedrock_kb_chunks_fts_idx
+    ON bedrock_integration.bedrock_kb
+    USING gin (to_tsvector('simple', chunks));
